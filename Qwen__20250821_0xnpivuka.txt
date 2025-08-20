@@ -1,0 +1,23 @@
+abhan/
+├── frontend/                 # Site React
+│   ├── public/
+│   └── src/
+│       ├── components/
+│       │   └── Header.js
+│       ├── pages/
+│       │   ├── Home.js
+│       │   ├── ProductDetail.js
+│       │   ├── SellerOnboarding.js      ← Nouveau
+│       │   ├── SellerDashboard.js       ← Nouveau
+│       │   └── AffiliateDashboard.js
+│       └── App.js, main.jsx
+│
+├── backend/                  # API Node.js
+│   ├── routes/
+│   │   ├── product.js
+│   │   ├── payment.js         ← Mis à jour
+│   │   └── seller.js          ← Nouveau
+│   └── server.js
+│
+├── README.md
+└── package.json

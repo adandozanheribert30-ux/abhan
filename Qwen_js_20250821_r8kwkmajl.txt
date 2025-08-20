@@ -1,0 +1,37 @@
+// backend/routes/seller.js
+const express = require('express');
+const router = express.Router();
+const admin = require('firebase-admin'); // ou autre DB
+
+// Confirmer l'abonnement après paiement
+router.get('/confirm', async (req, res) => {
+  const { tx_ref } = req.query;
+
+  try {
+    const verify = await require('axios').get(
+      `https://api.flutterwave.com/v3/transactions/${tx_ref}/verify`,
+      { headers: { Authorization: `Bearer ${process.env.FLUTTERWAVE_SECRET_KEY}` }}
+    );
+
+    if (verify.data.status === 'successful') {
+      const userId = `user_${Date.now()}`; // En vrai, lie à l'utilisateur connecté
+      const db = admin.database();
+      await db.ref('users/' + userId).set({
+        role: 'seller',
+        subscription: 'active',
+        subscriptionStart: new Date().toISOString(),
+        subscriptionEnds: new Date(Date.now() + 30*24*60*60*1000).toISOString(),
+        storeName: 'Mon Magasin',
+        totalSales: 0
+      });
+
+      res.redirect('https://abhan.netlify.app/dashboard/seller');
+    } else {
+      res.redirect('/seller/subscribe?error=paiement');
+    }
+  } catch (err) {
+    res.status(500).send('Erreur de vérification');
+  }
+});
+
+module.exports = router;

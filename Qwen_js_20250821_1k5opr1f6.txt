@@ -1,0 +1,30 @@
+// backend/routes/payment.js
+const express = require('express');
+const router = express.Router();
+const axios = require('axios');
+
+// 1. Abonnement vendeur
+router.post('/subscribe', async (req, res) => {
+  const { email, phone, amount = 2000 } = req.body;
+  const tx_ref = `sub-${Date.now()}`;
+
+  try {
+    const response = await axios.post('https://api.flutterwave.com/v3/payments', {
+      tx_ref,
+      amount,
+      currency: 'XOF',
+      redirect_url: 'https://abhan.netlify.app/api/seller/confirm?tx_ref=' + tx_ref,
+      customer: { email, phone_number: phone },
+      payment_options: 'card, mobilemoney, ussd, banktransfer',
+      customizations: { title: 'Abonnement Vendeur ABHAN', description: 'Accès au tableau de bord vendeur' }
+    }, {
+      headers: { Authorization: `Bearer ${process.env.FLUTTERWAVE_SECRET_KEY}` }
+    });
+
+    res.json({ url: response.data.data.link });
+  } catch (err) {
+    res.status(500).json({ error: 'Échec du paiement' });
+  }
+});
+
+module.exports = router;

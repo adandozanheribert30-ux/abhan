@@ -1,0 +1,23 @@
+// backend/server.js
+const express = require('express');
+const productRoutes = require('./routes/product');
+const paymentRoutes = require('./routes/payment');
+const sellerRoutes = require('./routes/seller'); // ← Nouveau
+const cors = require('cors');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+app.use('/api/products', productRoutes);
+app.use('/api/payment', paymentRoutes);
+app.use('/api/seller', sellerRoutes); // ← Nouvelle route
+
+app.get('/', (req, res) => {
+  res.send('ABHAN API en marche ! 🚀');
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Serveur ABHAN lancé sur le port ${PORT}`);
+});
